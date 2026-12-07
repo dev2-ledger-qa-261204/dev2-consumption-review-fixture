@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synthetic review queue</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; color: #1e293b; background: #f1f5f9; margin: 0; }
+    main { max-width: 46rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: .25rem; }
+    p { color: #475569; }
+    section { background: white; border: 1px solid #cbd5e1; border-radius: .75rem; padding: 1.25rem; }
+    label { font-weight: 600; margin-right: .5rem; }
+    select { font: inherit; padding: .35rem; }
+    ul { list-style: none; padding: 0; margin-bottom: 0; }
+    li { border-top: 1px solid #e2e8f0; padding: .75rem 0; }
+    li span { display: block; color: #475569; }
+    #summary { font-weight: 600; color: #1e293b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Synthetic review queue</h1>
+    <p>Explore example pull requests by review state. All data is fictional.</p>
+    <section aria-label="Review queue">
+      <label for="state">Review state</label>
+      <select id="state">
+        <option value="all">All states</option>
+        <option value="awaiting">Awaiting review</option>
+        <option value="changes">Changes requested</option>
+        <option value="approved">Approved</option>
+      </select>
+      <p id="summary" aria-live="polite"></p>
+      <ul id="queue"></ul>
+    </section>
+  </main>
+  <script>
+    const pullRequests = [
+      { title: 'Add a sample dashboard', state: 'awaiting', label: 'Awaiting review' },
+      { title: 'Update example settings', state: 'changes', label: 'Changes requested' },
+      { title: 'Improve sample navigation', state: 'approved', label: 'Approved' },
+      { title: 'Add a fictional report', state: 'awaiting', label: 'Awaiting review' }
+    ];
+    const filter = document.getElementById('state');
+    const queue = document.getElementById('queue');
+    const summary = document.getElementById('summary');
+    function renderQueue() {
+      const visible = pullRequests.filter(pr => filter.value === 'all' || pr.state === filter.value);
+      summary.textContent = `Showing ${visible.length} of ${pullRequests.length} pull requests`;
+      queue.replaceChildren(...visible.map(pr => {
+        const item = document.createElement('li');
+        const title = document.createElement('strong');
+        const state = document.createElement('span');
+        title.textContent = pr.title;
+        state.textContent = pr.label;
+        item.append(title, state);
+        return item;
+      }));
+    }
+    filter.addEventListener('change', renderQueue);
+    renderQueue();
+  </script>
+</body>
+</html>
